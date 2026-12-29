@@ -1,0 +1,14 @@
+# 의존성
+node_modules/
+
+# 대화 기록과 최근 폴더 목록 (개인 데이터)
+data/
+
+# 환경 설정과 로그
+.env
+.env.*
+*.log
+.DS_Store
+
+# Claude Code 로컬 설정
+.claude/

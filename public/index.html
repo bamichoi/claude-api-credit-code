@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude API credit Code</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- 왼쪽: 프로젝트 & 세션 -->
+    <aside id="sidebar">
+      <div class="brand">
+        <span class="logo">✳</span>
+        <span data-i18n="appName">Claude API credit Code</span>
+      </div>
+
+      <button id="newChatBtn" class="primary wide" data-i18n="newChatBtn">＋ 새 대화</button>
+
+      <section class="side-section grow">
+        <div class="side-label" data-i18n="chats">대화</div>
+        <ul id="sessionList" class="session-list"></ul>
+      </section>
+
+      <div class="side-footer">
+        <!-- 새 SDK 버전이 있을 때만 보인다. 누르면 업데이트한다 -->
+        <button id="updateBtn" class="ghost" hidden></button>
+        <div class="account">
+          <div class="acct-text">
+            <span id="acctName" data-i18n="checkingAccount">계정 확인 중…</span>
+            <span id="acctSub" class="muted small"></span>
+          </div>
+          <button id="authBtn" class="ghost small" hidden></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 가운데: 대화 -->
+    <main id="main">
+      <!-- 위쪽: 대화 제목만 -->
+      <header id="topbar">
+        <div class="title-wrap">
+          <button id="sidebarBtn" class="ghost small icon-btn" data-i18n-title="sidebarToggle" data-i18n-aria="sidebarToggle">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><line x1="6" y1="2.5" x2="6" y2="13.5"/></svg>
+          </button>
+          <span id="sessionTitle" data-i18n="newChat">새 대화</span>
+          <span id="statusDot" class="dot"></span>
+        </div>
+        <div class="top-actions">
+          <button id="themeBtn" class="ghost small" data-i18n-title="themeTitle"></button>
+          <select id="langSelect" class="small" data-i18n-title="language" data-i18n-aria="language">
+            <option value="ko">한국어</option>
+            <option value="en">English</option>
+          </select>
+          <button id="panelBtn" class="ghost small" data-i18n-title="panelTitle" data-i18n="panelBtn">🗂 패널</button>
+        </div>
+      </header>
+
+      <div id="messages" aria-live="polite">
+        <div class="empty" id="emptyState">
+          <h2 data-i18n="emptyTitle"></h2>
+          <p class="muted" data-i18n-html="emptyBody"></p>
+        </div>
+      </div>
+
+      <div id="permissionArea"></div>
+
+      <form id="composer">
+        <!-- 입력 상자: 글 입력 칸과 그 안의 전송(↑) / 중지(■) 버튼 -->
+        <div class="composer-box">
+          <textarea id="input" rows="1" data-i18n-placeholder="inputPlaceholder"></textarea>
+          <div class="composer-actions">
+            <button type="button" id="stopBtn" class="danger round-btn" data-i18n-title="stop" data-i18n-aria="stop" hidden>
+              <svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/></svg>
+            </button>
+            <button type="submit" id="sendBtn" class="primary round-btn" data-i18n-title="sendTitle" data-i18n-aria="send">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- 입력창 아래: 작업 폴더 · 모델 · 권한 · 비용 -->
+      <div id="composerBar">
+        <!-- 이 대화의 작업 폴더. 다른 폴더를 고르면 그 폴더에서 새 대화가 시작된다 -->
+        <button id="projectBtn" class="ghost small folder-chip">📁 <span id="projectName" data-i18n="pickFolder">폴더 선택</span></button>
+        <label><span data-i18n="model">모델</span> <select id="modelSelect" class="small"></select></label>
+        <label><span data-i18n="permission">권한</span> <select id="permSelect" class="small">
+          <option value="default" data-i18n="permDefault"></option>
+          <option value="acceptEdits" data-i18n="permAcceptEdits"></option>
+          <option value="plan" data-i18n="permPlan"></option>
+          <option value="bypassPermissions" data-i18n="permBypass"></option>
+        </select></label>
+        <span class="cost" data-i18n-title="costTitle"><span id="costTotal">$0.0000</span></span>
+      </div>
+    </main>
+
+    <!-- 오른쪽: 파일 / 터미널 -->
+    <aside id="panel" hidden>
+      <div class="tabs">
+        <button class="tab active" data-tab="files" data-i18n="tabFiles"></button>
+        <button class="tab" data-tab="terminal" data-i18n="tabTerminal"></button>
+      </div>
+
+      <div class="tab-body" id="tab-files">
+        <div class="file-toolbar">
+          <button id="fileRefresh" class="ghost small" data-i18n="refresh"></button>
+          <span id="filePathLabel" class="muted small"></span>
+        </div>
+        <div id="fileTree" class="file-tree"></div>
+        <div id="editorWrap" hidden>
+          <div class="editor-bar">
+            <span id="editorName"></span>
+            <span id="editorState" class="muted small"></span>
+            <button id="editorSave" class="primary small" data-i18n="save"></button>
+            <button id="editorClose" class="ghost small" data-i18n="close"></button>
+          </div>
+          <textarea id="editor" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div class="tab-body" id="tab-terminal" hidden>
+        <div id="termOut" class="term-out"></div>
+        <form id="termForm" class="term-form">
+          <span class="prompt">$</span>
+          <input id="termInput" autocomplete="off" data-i18n-placeholder="termPlaceholder" />
+          <button type="button" id="termKill" class="danger small" data-i18n="stop" hidden></button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 작업 폴더 선택 모달 -->
+  <dialog id="projectDialog">
+    <h3 data-i18n="projectDialogTitle"></h3>
+    <p class="muted small" data-i18n="projectDialogNote"></p>
+    <div class="side-label" data-i18n="recentFolders"></div>
+    <ul id="recentProjects" class="recent-list"></ul>
+    <div class="side-label" data-i18n="browseFolders"></div>
+    <div class="browse-bar">
+      <button id="browseUp" class="ghost small" data-i18n="up"></button>
+      <input id="browsePath" />
+      <button id="browseGo" class="ghost small" data-i18n="go"></button>
+    </div>
+    <ul id="browseList" class="browse-list"></ul>
+    <div class="dialog-actions">
+      <button id="projectCancel" class="ghost" data-i18n="cancel"></button>
+      <button id="projectChoose" class="primary" data-i18n="chooseFolder"></button>
+    </div>
+  </dialog>
+
+  <!-- 로그인 모달 -->
+  <dialog id="loginDialog">
+    <h3 data-i18n="login"></h3>
+    <div class="side-label" data-i18n="loginWithKey"></div>
+    <p class="muted small"><span data-i18n="loginNote"></span><br /><span id="keyStorageNote"></span></p>
+    <div class="browse-bar">
+      <input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..." />
+      <button id="apiKeyShow" type="button" class="ghost small" data-i18n="show"></button>
+      <button id="apiKeySave" type="button" class="primary small" data-i18n="login"></button>
+    </div>
+    <div class="dialog-actions">
+      <button id="loginCancel" type="button" class="ghost" data-i18n="close"></button>
+    </div>
+  </dialog>
+
+  <!-- 알림·확인 모달 -->
+  <dialog id="messageDialog">
+    <p id="messageText"></p>
+    <div class="dialog-actions">
+      <button id="messageCancel" type="button" class="ghost"></button>
+      <button id="messageOk" type="button" class="primary"></button>
+    </div>
+  </dialog>
+
+  <script src="/i18n.js"></script>
+  <script src="/markdown.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

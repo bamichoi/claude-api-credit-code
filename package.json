@@ -1,0 +1,16 @@
+{
+  "name": "claude-api-credit-code",
+  "version": "1.0.0",
+  "description": "Claude Agent SDK 기반 로컬 웹 인터페이스 (한국어 UI, 다크모드)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node start.js",
+    "test": "node test/smoke.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "latest",
+    "express": "^4.21.0",
+    "ws": "^8.18.0"
+  }
+}
